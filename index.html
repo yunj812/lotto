@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="같은 로또 번호 6개를 매주 100장 구매했을 때 첫 1등이 나오는 시점을 살펴보는 시뮬레이터"
+    />
+    <title>로또 100장 시뮬레이터</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="hero">
+        <p class="eyebrow">LOTTO 6/45 · 확률 실험실</p>
+        <h1>로또 100장,<br /><em>첫 1등은 언제일까?</em></h1>
+        <p class="hero-copy">
+          고른 여섯 숫자를 매주 100장씩 같은 조합으로 구매한다고 가정해 보세요.
+          첫 당첨 시점과 10,000번의 미래를 한 번에 살펴봅니다.
+        </p>
+        <div class="model-pills" aria-label="시뮬레이션 조건">
+          <span>매주 토요일 추첨</span>
+          <span>동일 조합 100장</span>
+          <span>1등 확률 1 / 8,145,060</span>
+        </div>
+      </header>
+
+      <section class="info-callout" aria-label="중요한 안내">
+        <div class="info-icon" aria-hidden="true">!</div>
+        <div>
+          <strong>100장이 모두 같은 번호라면 첫 1등 회차는 빨라지지 않습니다.</strong>
+          <p>
+            한 장만 있어도 그 번호가 맞는 회차에는 1등입니다. 여기서는 그 회차에
+            <b>100장이 함께 1등</b>이 되는 상황을 시뮬레이션합니다.
+          </p>
+        </div>
+      </section>
+
+      <section class="simulator-card" aria-labelledby="picker-heading">
+        <div class="section-heading">
+          <div>
+            <p class="step-label">STEP 01</p>
+            <h2 id="picker-heading">나만의 6개 번호를 고르세요</h2>
+          </div>
+          <p id="drawSchedule" class="schedule-note" aria-live="polite"></p>
+        </div>
+
+        <div id="numberGrid" class="number-grid" aria-label="1부터 45까지의 로또 번호"></div>
+
+        <div class="selection-panel">
+          <div>
+            <p class="selection-label"><span id="selectionCount">0</span> / 6 선택</p>
+            <div id="selectedNumbers" class="selected-numbers" aria-live="polite">
+              <span class="empty-selection">숫자 6개를 선택해 주세요</span>
+            </div>
+          </div>
+          <button id="resetButton" class="text-button" type="button">선택 초기화</button>
+        </div>
+
+        <p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
+        <button id="runButton" class="run-button" type="button" disabled>
+          첫 1등 시점 시뮬레이션하기
+          <span aria-hidden="true">→</span>
+        </button>
+      </section>
+
+      <section id="results" class="results-section" hidden aria-live="polite">
+        <div class="section-heading result-heading">
+          <div>
+            <p class="step-label">STEP 02</p>
+            <h2>이번 시뮬레이션 결과</h2>
+          </div>
+          <button id="rerunButton" class="text-button" type="button">같은 번호로 다시 실행</button>
+        </div>
+
+        <article class="primary-result">
+          <div class="result-copy">
+            <p class="result-kicker">첫 1등 예상 시점</p>
+            <p id="winningDate" class="winning-date">—</p>
+            <p id="elapsedPeriod" class="elapsed-period">—</p>
+          </div>
+          <div class="round-result">
+            <span>첫 1등 회차</span>
+            <strong id="winningRound">—</strong>
+            <small>번째 추첨</small>
+          </div>
+          <div class="ticket-result">
+            <span>그날의 결과</span>
+            <strong>100장</strong>
+            <small>모두 1등 당첨</small>
+          </div>
+        </article>
+
+        <div class="chosen-result">
+          <span>선택한 조합</span>
+          <div id="resultNumbers" class="selected-numbers"></div>
+          <p>당첨 회차에는 이 조합과 일치하는 번호가 추첨됩니다.</p>
+        </div>
+
+        <section class="stats-section" aria-labelledby="stats-heading">
+          <div class="stats-intro">
+            <div>
+              <p class="step-label">STEP 03</p>
+              <h2 id="stats-heading">10,000번의 미래를 살펴보면</h2>
+            </div>
+            <p>
+              매번 독립적인 주간 추첨을 가정해 표본을 뽑은 결과입니다. 결과가 길게
+              늘어지는 것은 낮은 1등 확률의 자연스러운 특성입니다.
+            </p>
+          </div>
+
+          <div id="statCards" class="stat-cards"></div>
+
+          <div class="distribution-card">
+            <div class="distribution-heading">
+              <div>
+                <h3>첫 1등까지 걸린 기간 분포</h3>
+                <p>10,000회 시뮬레이션 · 경과 연수 기준</p>
+              </div>
+              <strong id="distributionTotal">—</strong>
+            </div>
+            <div id="distributionBars" class="distribution-bars" aria-label="첫 1등까지 걸린 기간의 표본 분포"></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="method-section" aria-labelledby="method-heading">
+        <p class="step-label">HOW IT WORKS</p>
+        <h2 id="method-heading">빠르지만, 확률은 그대로</h2>
+        <div class="method-grid">
+          <article>
+            <span class="method-number">01</span>
+            <h3>독립 추첨</h3>
+            <p>매주 8,145,060개의 가능한 조합 중 하나가 균등하게 추첨된다고 가정합니다.</p>
+          </article>
+          <article>
+            <span class="method-number">02</span>
+            <h3>첫 성공만 추출</h3>
+            <p>수백만 회차를 실제로 반복하지 않고, 같은 확률을 따르는 첫 당첨 회차를 바로 뽑습니다.</p>
+          </article>
+          <article>
+            <span class="method-number">03</span>
+            <h3>날짜까지 환산</h3>
+            <p>가장 가까운 토요일부터 매주 한 번씩 추첨해 미래의 날짜와 경과 기간으로 바꿉니다.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
